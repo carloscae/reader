@@ -1,19 +1,26 @@
 # reader
 
-A self-hosted reading tool that fetches any article, strips the page down to its text, and returns clean readable HTML — fast.
+[![Build](https://github.com/carloscae/reader/actions/workflows/docker.yml/badge.svg)](https://github.com/carloscae/reader/actions/workflows/docker.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Go 1.23+](https://img.shields.io/badge/go-1.23+-00ADD8.svg)](https://golang.org/)
+[![Docker](https://img.shields.io/badge/docker-ghcr.io-blue.svg)](https://github.com/carloscae/reader/pkgs/container/reader)
 
-## Why
+Paste a URL. Get a clean, readable article. No ads, no paywalls, no JavaScript — and it returns in under a second.
 
-Most paywall-bypass proxies work by rewriting every asset URL so that images, scripts, and stylesheets all route back through the server. The result is hundreds of sub-requests per page load. It works, but it's slow enough to be annoying in practice.
+## Why not just use Ladder or a similar proxy?
 
-This does one thing: fetch the article HTML, extract the content with [go-readability](https://github.com/go-shiori/go-readability), and return a self-contained page. Images load directly from the source CDN — the server touches them once to find the lead image, that's it. A typical article returns in under a second, including network round-trip.
+Most paywall-bypass tools work by rewriting every asset URL on the page so that images, scripts, and stylesheets all route back through the proxy server. The result is hundreds of sub-requests per page load.
+
+It works, but it's slow enough to kill the habit.
+
+This tool does one thing: fetch the article HTML, extract the content, return a self-contained page. Images load directly from the source CDN. The server makes one network request and does one parse. A typical article returns in under a second, including the round-trip to the origin site.
 
 ## How it works
 
 - Fetches as Googlebot (user-agent + `X-Forwarded-For`), which bypasses soft paywalls on many news sites
-- Extracts article content with go-readability (Go port of Mozilla's Readability.js)
-- Pulls the title from `og:title` before falling back to `<title>` — more reliable than DOM extraction for complex pages
-- Promotes lazy-loaded images (`data-src` → `src`) so readability doesn't drop them
+- Extracts article content with [go-readability](https://github.com/go-shiori/go-readability) (Go port of Mozilla's Readability.js)
+- Pulls the title from `og:title` before falling back to `<title>` — more reliable than DOM extraction on complex pages
+- Promotes lazy-loaded images (`data-src` → `src`) so readability keeps them
 - Injects the `og:image` as a lead image when readability finds no images in the body
 
 The output is clean HTML with a dark-mode-aware stylesheet and no JavaScript.
@@ -36,18 +43,18 @@ http://your-server:8080/?url=https://example.com/article
 
 ## Self-hosting
 
-**Docker:**
+**One-liner:**
 
 ```bash
 docker run -p 8080:8080 ghcr.io/carloscae/reader
 ```
 
-**Docker Compose:**
+**Docker Compose** (copy `docker-compose.yml` from this repo, or use this):
 
 ```yaml
 services:
   reader:
-    image: ghcr.io/carloscae/reader
+    image: ghcr.io/carloscae/reader:latest
     container_name: reader
     restart: unless-stopped
     ports:
@@ -69,13 +76,15 @@ Go 1.23+ required if building without Docker.
 
 The server has no authentication. Run it on a private network (LAN or VPN) rather than exposing it publicly.
 
-[Tailscale](https://tailscale.com) is the easiest way to access it from anywhere — install on your server and your phone, and you can reach `http://your-tailscale-ip:8080/` from any network with no port forwarding or firewall changes.
+[Tailscale](https://tailscale.com) is the easiest way to reach it from anywhere — install on your server and your phone, and `http://your-tailscale-ip:8080/` works from any network with no port forwarding or firewall changes needed.
 
 ## iOS Shortcut
 
+Set this up once and you can share any article from Safari directly to reader.
+
 1. Create a new Shortcut
-2. Add the **Get URLs from Input** action (Share Sheet input)
-3. Add **Open URLs** and set the URL to:
+2. Add **Get URLs from Input** (Share Sheet input)
+3. Add **Open URLs**, set the URL to:
    ```
    http://your-server:8080/[URL]
    ```
@@ -85,8 +94,6 @@ The server has no authentication. Run it on a private network (LAN or VPN) rathe
 Share any article from Safari and it opens in reader instantly.
 
 ## Configuration
-
-One environment variable:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -99,4 +106,4 @@ One environment variable:
 
 ## License
 
-MIT
+[MIT](LICENSE)
