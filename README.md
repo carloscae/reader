@@ -39,7 +39,7 @@ http://your-server:8080/?url=https://example.com/article
 **Docker:**
 
 ```bash
-docker run -p 8080:8080 ghcr.io/your-username/reader
+docker run -p 8080:8080 ghcr.io/carloscae/reader
 ```
 
 **Docker Compose:**
@@ -47,7 +47,7 @@ docker run -p 8080:8080 ghcr.io/your-username/reader
 ```yaml
 services:
   reader:
-    image: ghcr.io/your-username/reader
+    image: ghcr.io/carloscae/reader
     container_name: reader
     restart: unless-stopped
     ports:
@@ -57,7 +57,7 @@ services:
 **Build from source:**
 
 ```bash
-git clone https://github.com/your-username/reader
+git clone https://github.com/carloscae/reader
 cd reader
 docker build -t reader .
 docker run -p 8080:8080 reader
